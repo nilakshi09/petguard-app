@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Button, Card, PetAvatar, Segmented, SectionTitle } from '@/components/ui';
 import { usePetGuard } from '@/context/PetGuardContext';
 import type { Pet } from '@/data/types';
-import { radius, space, useTheme } from '@/theme';
+import { font, radius, space, useTheme } from '@/theme';
 
 const COLORS = ['#F97316', '#8B5CF6', '#0EA5E9', '#10B981', '#E11D48', '#EAB308'];
 const RADII = [50, 80, 150, 250, 400];
@@ -88,7 +88,7 @@ export default function EditPetScreen() {
 
         <SectionTitle>Safe zone</SectionTitle>
         <Card style={{ gap: space.md }}>
-          <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+          <Text style={{ color: colors.textMuted, fontFamily: font.medium, fontSize: 13 }}>
             You get an alert when {draft.name || 'your pet'} goes further than this from home.
           </Text>
           <Segmented options={RADII.map((r) => ({ label: `${r} m`, value: r }))} value={draft.safeRadius} onChange={(v) => set('safeRadius', v)} />
@@ -98,12 +98,12 @@ export default function EditPetScreen() {
             variant="soft"
             onPress={() => set('home', { ...live.location })}
           />
-          <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+          <Text style={{ color: colors.textMuted, fontFamily: font.medium, fontSize: 12 }}>
             Home: {draft.home.latitude.toFixed(5)}, {draft.home.longitude.toFixed(5)}
           </Text>
         </Card>
 
-        {error ? <Text style={{ color: colors.danger, textAlign: 'center' }}>{error}</Text> : null}
+        {error ? <Text style={{ color: colors.danger, fontFamily: font.medium, textAlign: 'center' }}>{error}</Text> : null}
         <Button label="Save changes" icon="checkmark" onPress={save} />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -114,13 +114,13 @@ function Field({ label, children, flex }: { label: string; children: ReactNode; 
   const { colors } = useTheme();
   return (
     <View style={[{ gap: 6 }, flex && { flex: 1 }]}>
-      <Text style={{ color: colors.textMuted, fontSize: 13, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: colors.textMuted, fontSize: 13, fontFamily: font.semibold }}>{label}</Text>
       {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  input: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15 },
+  input: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 13, fontSize: 15, fontFamily: font.medium },
   swatch: { width: 34, height: 34, borderRadius: 17, borderWidth: 3 },
 });

@@ -5,7 +5,7 @@ import { Card, PetSwitcher, Pill, Screen, SectionTitle } from '@/components/ui';
 import { usePetGuard } from '@/context/PetGuardContext';
 import { VITALS } from '@/data/mock';
 import { formatNumber, formatTemp } from '@/lib/format';
-import { space, useTheme } from '@/theme';
+import { font, space, useTheme } from '@/theme';
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -52,7 +52,7 @@ export default function HealthScreen() {
         />
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={[styles.big, { color: colors.text }]}>{formatNumber(live.steps)} steps</Text>
-          <Text style={{ color: colors.textMuted }}>
+          <Text style={{ color: colors.textMuted, fontFamily: font.medium }}>
             {live.distanceKm.toFixed(2)} km today · goal {formatNumber(pet.dailyStepGoal)}
           </Text>
           <Pill label={`Now ${live.activity}`} color={colors.primary} bg={colors.primarySoft} />
@@ -66,7 +66,7 @@ export default function HealthScreen() {
             <Text style={[styles.big, { color: colors.text }]}>
               {live.heartRate} <Text style={styles.unit}>bpm</Text>
             </Text>
-            <Text style={{ color: colors.textMuted, fontSize: 12 }}>Average {hrAvg} bpm · normal {v.hrMin}–{v.hrMax}</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: font.medium, fontSize: 12 }}>Average {hrAvg} bpm · normal {v.hrMin}–{v.hrMax}</Text>
           </View>
           <Pill label={cap(hrStatus)} {...tone(hrStatus)} />
         </View>
@@ -78,7 +78,7 @@ export default function HealthScreen() {
         <View style={styles.headRow}>
           <View>
             <Text style={[styles.big, { color: colors.text }]}>{formatTemp(live.temperature, settings.tempUnit)}</Text>
-            <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+            <Text style={{ color: colors.textMuted, fontFamily: font.medium, fontSize: 12 }}>
               Normal {formatTemp(v.tempMin, settings.tempUnit)} – {formatTemp(v.tempMax, settings.tempUnit)}
             </Text>
           </View>
@@ -89,7 +89,7 @@ export default function HealthScreen() {
 
       <SectionTitle>This week</SectionTitle>
       <Card style={{ gap: space.md }}>
-        <Text style={{ color: colors.textMuted }}>Daily average {formatNumber(weekAvg)} steps</Text>
+        <Text style={{ color: colors.textMuted, fontFamily: font.medium }}>Daily average {formatNumber(weekAvg)} steps</Text>
         <BarChart data={week} labels={labels} color={pet.color} goal={pet.dailyStepGoal} />
       </Card>
 
@@ -102,8 +102,8 @@ export default function HealthScreen() {
 
 const styles = StyleSheet.create({
   goalCard: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  big: { fontSize: 24, fontWeight: '800' },
-  unit: { fontSize: 14, fontWeight: '600' },
+  big: { fontSize: 24, fontFamily: font.extrabold },
+  unit: { fontSize: 14, fontFamily: font.semibold },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   note: { fontSize: 12, textAlign: 'center', paddingHorizontal: space.lg },
 });

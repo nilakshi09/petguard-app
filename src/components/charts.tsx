@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
-import { svgFont, useTheme } from '@/theme';
+import { font, svgFont, useTheme } from '@/theme';
 
 function useWidth(initial = 300) {
   const [w, setW] = useState(initial);
@@ -170,8 +170,8 @@ export function Ring({ progress, size = 96, stroke = 10, color, label, sublabel 
           origin={`${size / 2}, ${size / 2}`}
         />
       </Svg>
-      <Text style={{ color: colors.text, fontSize: size * 0.2, fontWeight: '800' }}>{label}</Text>
-      {sublabel ? <Text style={{ color: colors.textMuted, fontSize: 11 }}>{sublabel}</Text> : null}
+      <Text style={{ color: colors.text, fontSize: size * 0.2, fontFamily: font.extrabold }}>{label}</Text>
+      {sublabel ? <Text style={{ color: colors.textMuted, fontFamily: font.medium, fontSize: 11 }}>{sublabel}</Text> : null}
     </View>
   );
 }

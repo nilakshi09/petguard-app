@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Alert, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { alertVisual } from '@/components/alertVisual';
-import { Card, PetAvatar, Screen } from '@/components/ui';
+import { Card, IconButton, PetAvatar, Screen } from '@/components/ui';
 import { usePetGuard } from '@/context/PetGuardContext';
 import type { PetAlert } from '@/data/types';
 import { timeAgo } from '@/lib/format';
-import { radius, space, useTheme } from '@/theme';
+import { font, radius, space, TAB_BAR_SPACE, useTheme } from '@/theme';
 
 type Filter = 'all' | 'unread' | 'location' | 'health' | 'device';
 
@@ -38,7 +38,17 @@ export default function AlertsScreen() {
   const { alerts, pets, markRead, clearAlerts, unreadCount } = usePetGuard();
   const { colors } = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
-  const data = useMemo(() => alerts.filter((a) => matches(a, filter)), [alerts, filter]);
+  const sections = useMemo(() => {
+    const list = alerts.filter((a) => matches(a, filter));
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const today = list.filter((a) => a.createdAt >= startOfToday.getTime());
+    const earlier = list.filter((a) => a.createdAt < startOfToday.getTime());
+    return [
+      { title: 'Today', data: today },
+      { title: 'Earlier', data: earlier },
+    ].filter((sec) => sec.data.length);
+  }, [alerts, filter]);
   const petById = useMemo(() => Object.fromEntries(pets.map((p) => [p.id, p])), [pets]);
 
   const confirmClear = () => {
@@ -58,13 +68,9 @@ export default function AlertsScreen() {
       subtitle={unreadCount ? `${unreadCount} unread` : 'You are all caught up'}
       scroll={false}
       right={
-        <View style={{ flexDirection: 'row', gap: space.md }}>
-          <Pressable onPress={() => markRead()} accessibilityLabel="Mark all as read" hitSlop={8}>
-            <Ionicons name="checkmark-done" size={24} color={colors.primary} />
-          </Pressable>
-          <Pressable onPress={confirmClear} accessibilityLabel="Clear all alerts" hitSlop={8} disabled={!alerts.length}>
-            <Ionicons name="trash-outline" size={22} color={alerts.length ? colors.danger : colors.border} />
-          </Pressable>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <IconButton icon="checkmark-done" label="Mark all as read" onPress={() => markRead()} color={colors.primary} />
+          <IconButton icon="trash-outline" label="Clear all alerts" onPress={() => alerts.length && confirmClear()} color={alerts.length ? colors.danger : colors.border} />
         </View>
       }
     >
@@ -78,20 +84,31 @@ export default function AlertsScreen() {
               accessibilityState={{ selected: active }}
               style={[styles.chip, { backgroundColor: active ? colors.primarySolid : colors.card, borderColor: active ? colors.primarySolid : colors.border }]}
             >
-              <Text style={{ color: active ? '#fff' : colors.text, fontWeight: '600', fontSize: 13 }}>{f.label}</Text>
+              <Text style={{ color: active ? '#fff' : colors.text, fontFamily: font.semibold, fontSize: 13 }}>{f.label}</Text>
             </Pressable>
           );
         })}
       </ScrollView>
 
-      <FlatList
-        data={data}
+      <SectionList
+        sections={sections}
         keyExtractor={(a) => a.id}
-        contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: space.xl * 2 }}
+        stickySectionHeadersEnabled={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ padding: space.lg, paddingBottom: TAB_BAR_SPACE + 20 }}
+        ItemSeparatorComponent={() => <View style={{ height: space.md }} />}
+        renderSectionHeader={({ section }) => (
+          <Text style={[styles.sectionHead, { color: colors.textMuted }]}>{section.title.toUpperCase()}</Text>
+        )}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Ionicons name="notifications-off-outline" size={44} color={colors.textMuted} />
-            <Text style={{ color: colors.textMuted, marginTop: space.sm }}>No alerts here</Text>
+            <View style={[styles.emptyIcon, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="notifications-off-outline" size={34} color={colors.primary} />
+            </View>
+            <Text style={{ color: colors.text, fontFamily: font.bold, fontSize: 17, marginTop: space.md }}>Nothing here</Text>
+            <Text style={{ color: colors.textMuted, fontFamily: font.medium, marginTop: 4, textAlign: 'center' }}>
+              New alerts about your pets will show up here.
+            </Text>
           </View>
         }
         renderItem={({ item }) => {
@@ -99,7 +116,7 @@ export default function AlertsScreen() {
           const pet = petById[item.petId];
           return (
             <Pressable onPress={() => markRead(item.id)} accessibilityHint="Marks this alert as read">
-              <Card style={[styles.item, !item.read && { borderColor: vis.color, borderWidth: 1 }]}>
+              <Card style={[styles.item, !item.read && { borderColor: vis.color + '66', borderWidth: 1.5 }]}>
                 <View style={[styles.icon, { backgroundColor: vis.bg }]}>
                   <Ionicons name={vis.icon} size={20} color={vis.color} />
                 </View>
@@ -110,10 +127,10 @@ export default function AlertsScreen() {
                     </Text>
                     {!item.read ? <View style={[styles.unreadDot, { backgroundColor: vis.color }]} /> : null}
                   </View>
-                  <Text style={{ color: colors.textMuted, fontSize: 13 }}>{item.message}</Text>
+                  <Text style={{ color: colors.textMuted, fontFamily: font.medium, fontSize: 13 }}>{item.message}</Text>
                   <View style={styles.meta}>
                     {pet ? <PetAvatar pet={pet} size={16} /> : null}
-                    <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+                    <Text style={{ color: colors.textMuted, fontFamily: font.medium, fontSize: 12 }}>
                       {pet?.name ?? 'Pet'} · {timeAgo(item.createdAt)}
                     </Text>
                   </View>
@@ -128,12 +145,14 @@ export default function AlertsScreen() {
 }
 
 const styles = StyleSheet.create({
+  sectionHead: { fontFamily: font.bold, fontSize: 12, letterSpacing: 0.8, marginBottom: space.sm, marginTop: space.sm },
+  emptyIcon: { width: 76, height: 76, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   filters: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.md },
-  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.pill, borderWidth: 1 },
-  item: { flexDirection: 'row', gap: space.md, padding: space.md },
-  icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1 },
+  item: { flexDirection: 'row', gap: space.md, padding: space.md + 2 },
+  icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  title: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
+  title: { fontSize: 15, fontFamily: font.bold, flexShrink: 1 },
   unreadDot: { width: 8, height: 8, borderRadius: 4 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   empty: { alignItems: 'center', paddingTop: 80 },

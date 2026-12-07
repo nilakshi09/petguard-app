@@ -6,11 +6,11 @@ import MapView, { Circle, Marker, Polyline } from 'react-native-maps';
 import type { Pet, Telemetry } from '@/data/types';
 import { useTheme } from '@/theme';
 
-export type PetMapProps = { pet: Pet; live: Telemetry; follow?: boolean; height?: number };
+export type PetMapProps = { pet: Pet; live: Telemetry; follow?: boolean; height?: number; /** Full-bleed, no rounded corners. */ flat?: boolean };
 
 const deltaFor = (radiusM: number) => (radiusM * 5) / 111_000;
 
-export default function PetMap({ pet, live, follow = true, height }: PetMapProps) {
+export default function PetMap({ pet, live, follow = true, height, flat = false }: PetMapProps) {
   const { colors, isDark } = useTheme();
   const ref = useRef<MapView>(null);
 
@@ -29,7 +29,7 @@ export default function PetMap({ pet, live, follow = true, height }: PetMapProps
   const d = deltaFor(pet.safeRadius);
 
   return (
-    <View style={[styles.wrap, height ? { height } : { flex: 1 }]}>
+    <View style={[styles.wrap, flat && { borderRadius: 0 }, height ? { height } : { flex: 1 }]}>
       <MapView
         ref={ref}
         style={StyleSheet.absoluteFill}
@@ -56,7 +56,7 @@ export default function PetMap({ pet, live, follow = true, height }: PetMapProps
 }
 
 const styles = StyleSheet.create({
-  wrap: { overflow: 'hidden', borderRadius: 16 },
+  wrap: { overflow: 'hidden', borderRadius: 20 },
   pin: {
     width: 38,
     height: 38,
