@@ -10,14 +10,19 @@ Built with **React Native + Expo (SDK 58)**, **Expo Router** and **TypeScript**.
 
 | Screen | What it does |
 | --- | --- |
+| **Welcome** | Branded intro screen with the app's main features, plus Create account and Log in |
+| **Log in / Sign up** | Email and password with validation, show/hide password, a password-strength meter, a terms checkbox, error messages, and a one-tap demo account |
 | **Home** | Pet status (safe or outside the zone), activity, collar battery, signal, last update, a live mini-map, current heart rate, temperature, steps and distance |
 | **Live Map** | Real-time location on a map with the safe-zone circle, movement trail, follow mode, distance and direction from home, and walking directions in Google Maps or Apple Maps |
 | **Health** | Daily step-goal ring, heart-rate and temperature charts with normal-range bands, and a weekly activity bar chart |
 | **Alerts** | Alert history with filters (unread, location, health, device), mark as read, and clear all |
-| **Settings** | Pet profile, collar info, notification toggles, °C/°F, and the tracking update interval |
+| **Profile** | Account card, pet profile, collar info, notification toggles, °C/°F, the tracking update interval, and log out |
 | **Edit pet** | Name, species, breed, age, weight, step goal, colour, safe-zone radius, and "set home here" |
 
 Also included:
+
+- **Accounts:** the app is locked until you log in, and stays logged in after a restart. Passwords are stored only as salted SHA-256 hashes on the device.
+- **Premium design:** Plus Jakarta Sans font, brand gradients, a floating tab bar, glass-style stat chips, and press animations.
 
 - **Multiple pets:** switch between pets on any screen. The sample data has a dog (Bruno) and a cat (Misty).
 - **Geofencing:** an alert fires when a pet leaves or comes back inside its safe zone.
@@ -35,8 +40,14 @@ Also included:
 - Expo Router (file-based navigation, tabs and a modal)
 - react-native-maps (native map); an SVG map preview on the web
 - react-native-svg (hand-built charts, with no chart library)
-- AsyncStorage, expo-haptics, @expo/vector-icons
+- AsyncStorage, expo-crypto (password hashing), expo-haptics, expo-linear-gradient, @expo/vector-icons
+- Plus Jakarta Sans via @expo-google-fonts
 - State: React Context + `useReducer`
+
+## Demo login
+
+On the Log in screen, tap **Try the demo account**, or sign up with any email.
+Demo credentials: `demo@petguard.app` / `petguard123`.
 
 ## Getting started
 
@@ -71,23 +82,31 @@ Android release builds use Google Maps, so they need a Google Maps API key in `a
 ```
 src/
 ├── app/                      # Screens (Expo Router)
-│   ├── _layout.tsx           # Root stack, providers, alert banner
+│   ├── _layout.tsx           # Root stack, fonts, splash, auth guard, alert banner
+│   ├── (auth)/
+│   │   ├── welcome.tsx       # Intro screen
+│   │   ├── login.tsx         # Log in
+│   │   └── signup.tsx        # Create account
 │   ├── (tabs)/
-│   │   ├── _layout.tsx       # Bottom tabs + unread badge
+│   │   ├── _layout.tsx       # Tabs with the floating tab bar
 │   │   ├── index.tsx         # Home / dashboard
 │   │   ├── map.tsx           # Live map
 │   │   ├── health.tsx        # Vitals & activity
 │   │   ├── alerts.tsx        # Alert history
-│   │   └── settings.tsx      # Settings
+│   │   └── settings.tsx      # Profile & settings
 │   └── pet/edit.tsx          # Edit pet & safe zone (modal)
 ├── components/
-│   ├── ui.tsx                # Card, Button, Pill, StatTile, PetSwitcher, ...
+│   ├── ui.tsx                # Card, Button, TextField, Pill, StatTile, PetSwitcher, ...
+│   ├── FloatingTabBar.tsx    # Custom floating tab bar
+│   ├── AuthShell.tsx         # Shared layout for log in / sign up
 │   ├── charts.tsx            # LineChart, BarChart, Ring (SVG)
 │   ├── PetMap.tsx            # Native map (react-native-maps)
 │   ├── PetMap.web.tsx        # Web map preview (SVG)
 │   ├── Toast.tsx             # In-app alert banner
 │   └── alertVisual.ts        # Alert icons & colours
-├── context/PetGuardContext.tsx  # App state, alert rules, persistence
+├── context/
+│   ├── AuthContext.tsx       # Accounts, sessions, password hashing
+│   └── PetGuardContext.tsx   # App state, alert rules, persistence
 ├── data/
 │   ├── types.ts              # Pet, Telemetry, PetAlert, Settings
 │   └── mock.ts               # Sample pets, vital-sign ranges, seed alerts
@@ -116,6 +135,8 @@ The app only receives data through the `tick` action in `src/context/PetGuardCon
 3. Send the Buzz, Light and Lost-mode commands to the backend inside `sendCommand` and `toggleLost`.
 
 The screens and alert rules don't need any changes.
+
+For real accounts, replace the functions in `src/context/AuthContext.tsx` (`signIn`, `signUp`, `signOut`) with Firebase Auth or Supabase Auth calls. The screens only use the `useAuth()` hook.
 
 ## Disclaimer
 

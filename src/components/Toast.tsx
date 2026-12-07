@@ -5,7 +5,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { usePetGuard } from '@/context/PetGuardContext';
-import { useTheme } from '@/theme';
+import { font, useTheme } from '@/theme';
 import { alertVisual } from './alertVisual';
 
 /** In-app banner for the newest alert. Auto-hides after 4 s. */
@@ -46,7 +46,7 @@ export default function Toast() {
           <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
             {toast.title}
           </Text>
-          <Text style={{ color: colors.textMuted, fontSize: 13 }} numberOfLines={2}>
+          <Text style={{ color: colors.textMuted, fontFamily: font.medium, fontSize: 13 }} numberOfLines={2}>
             {toast.message}
           </Text>
         </View>
@@ -71,5 +71,5 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   icon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 15, fontWeight: '700' },
+  title: { fontSize: 15, fontFamily: font.bold },
 });
